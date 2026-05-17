@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Note App</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>Quick Notes</h1>
+
+        <div class="note-box">
+            <textarea id="noteInput" placeholder="Write your note..."></textarea>
+            <button onclick="saveNote()">Save Note</button>
+        </div>
+
+        <h2>Saved Notes</h2>
+
+        <div id="notesContainer">
+            {% for note in notes %}
+                <div class="note-card">
+                    {{ note[1] }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script>
+        async function saveNote() {
+            const noteInput = document.getElementById("noteInput");
+            const noteText = noteInput.value.trim();
+
+            if (!noteText) {
+                alert("Please write a note.");
+                return;
+            }
+
+            const response = await fetch('/add_note', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    note: noteText
+                })
+            });
+
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert("Failed to save note.");
+            }
+        }
+    </script>
+
+</body>
+</html>
